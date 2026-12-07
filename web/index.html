@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AquaVibe - Water Reminder</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0288d1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="header-icon">💧</span>
+        <h1>AquaVibe</h1>
+      </div>
+      <button id="settingsBtn" class="icon-btn" title="Customize Settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Status Card -->
+      <section class="card">
+        <div class="status-row">
+          <div class="status-info">
+            <div class="status-icon-box">📳</div>
+            <div class="status-text">
+              <h2 id="statusTitle">Hourly Reminders Active</h2>
+              <p id="statusSubtitle">8:00 AM - 10:00 PM (60m frequency)</p>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="reminderToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="card-divider"></div>
+
+        <div class="next-reminder-row">
+          <div class="time-badge">
+            <span>⏰</span>
+            <span id="nextReminderTime">Calculating...</span>
+          </div>
+          <button id="testBuzzBtn" class="test-buzz-btn">
+            <span>📳</span> Test 30s Buzz
+          </button>
+        </div>
+      </section>
+
+      <!-- Water Progress Gauge -->
+      <section class="card progress-card">
+        <div class="gauge-wrapper">
+          <svg class="gauge-svg" viewBox="0 0 200 200">
+            <circle class="gauge-bg" cx="100" cy="100" r="90"></circle>
+            <circle id="gaugeFill" class="gauge-fill" cx="100" cy="100" r="90"></circle>
+          </svg>
+          <div class="gauge-center-info">
+            <span class="water-drop">💧</span>
+            <span id="currentAmount" class="current-amount">0 ml</span>
+            <span id="goalInfo" class="goal-info">Goal: 2000 ml (0%)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Add Buttons -->
+      <section>
+        <div class="section-title">Quick Log Intake</div>
+        <div class="quick-buttons-row">
+          <button id="add250Btn" class="drink-btn">
+            <span style="font-size: 24px;">🥛</span>
+            <span class="amount-title">+250 ml</span>
+            <span class="subtext">1 Regular Glass</span>
+          </button>
+          <button id="add500Btn" class="drink-btn primary">
+            <span style="font-size: 24px;">🍶</span>
+            <span class="amount-title">+500 ml</span>
+            <span class="subtext">1 Water Bottle</span>
+          </button>
+        </div>
+        <div class="reset-row">
+          <button id="resetBtn" class="reset-btn">Reset today's count</button>
+        </div>
+      </section>
+
+      <!-- Tip Banner -->
+      <div class="info-banner">
+        <span>💡</span>
+        <div>
+          Vibrates every 1 hour between <strong>8 AM and 10 PM</strong>. Make sure your phone's vibration mode is enabled to feel each alert in your pocket!
+        </div>
+      </div>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Reminder Customization</h2>
+          <button id="closeModalBtn" class="close-modal-btn">✕</button>
+        </div>
+
+        <!-- Active Hours -->
+        <div class="form-group">
+          <label>Active Reminder Window</label>
+          <div class="form-row">
+            <div class="time-input-box">
+              <span>Start Time</span>
+              <input type="time" id="startTimeInput" value="08:00">
+            </div>
+            <div class="time-input-box">
+              <span>End Time</span>
+              <input type="time" id="endTimeInput" value="22:00">
+            </div>
+          </div>
+        </div>
+
+        <!-- Interval Frequency -->
+        <div class="form-group">
+          <label>Reminder Frequency</label>
+          <div class="chips-row">
+            <button type="button" class="chip-btn" data-mins="30">30 Mins</button>
+            <button type="button" class="chip-btn" data-mins="45">45 Mins</button>
+            <button type="button" class="chip-btn active" data-mins="60">1 Hour</button>
+            <button type="button" class="chip-btn" data-mins="90">1.5 Hours</button>
+            <button type="button" class="chip-btn" data-mins="120">2 Hours</button>
+          </div>
+        </div>
+
+        <!-- Vibration Pattern -->
+        <div class="form-group">
+          <label>Vibration Style</label>
+
+          <div class="vib-option selected" data-key="thirtySeconds">
+            <div class="vib-left">
+              <input type="radio" name="vibPattern" value="thirtySeconds" checked>
+              <div>
+                <strong style="color: #0288d1;">30-Second Alarm (Continuous Pulse)</strong>
+                <p style="font-size:11px; color:#64748b;">Rhythmic pulse for 30s until acknowledged</p>
+              </div>
+            </div>
+            <button type="button" class="vib-preview-icon" title="Test pattern">▶</button>
+          </div>
+          
+          <div class="vib-option" data-key="gentle">
+            <div class="vib-left">
+              <input type="radio" name="vibPattern" value="gentle">
+              <div>
+                <strong>Gentle Tap</strong>
+                <p style="font-size:11px; color:#64748b;">Single subtle buzz (200ms)</p>
+              </div>
+            </div>
+            <button type="button" class="vib-preview-icon" title="Test pattern">▶</button>
+          </div>
+
+          <div class="vib-option" data-key="double">
+            <div class="vib-left">
+              <input type="radio" name="vibPattern" value="double">
+              <div>
+                <strong>Double Pulse</strong>
+                <p style="font-size:11px; color:#64748b;">Two rhythmic buzzes</p>
+              </div>
+            </div>
+            <button type="button" class="vib-preview-icon" title="Test pattern">▶</button>
+          </div>
+
+          <div class="vib-option" data-key="wave">
+            <div class="vib-left">
+              <input type="radio" name="vibPattern" value="wave">
+              <div>
+                <strong>Hydration Wave</strong>
+                <p style="font-size:11px; color:#64748b;">Multi-pulse dynamic wave</p>
+              </div>
+            </div>
+            <button type="button" class="vib-preview-icon" title="Test pattern">▶</button>
+          </div>
+
+          <div class="vib-option" data-key="strong">
+            <div class="vib-left">
+              <input type="radio" name="vibPattern" value="strong">
+              <div>
+                <strong>Strong Alert</strong>
+                <p style="font-size:11px; color:#64748b;">Longer buzz for noisy places</p>
+              </div>
+            </div>
+            <button type="button" class="vib-preview-icon" title="Test pattern">▶</button>
+          </div>
+        </div>
+
+        <!-- Goal Slider -->
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <label style="margin:0;">Daily Water Goal</label>
+            <span id="goalSliderValue" style="font-weight:700; color:#0288d1;">2000 ml</span>
+          </div>
+          <input type="range" id="goalSlider" min="1000" max="4000" step="250" value="2000" style="width:100%; accent-color:#0288d1;">
+        </div>
+
+        <button id="saveSettingsBtn" class="save-settings-btn">Save & Apply</button>
+      </div>
+    </div>
+
+    <!-- Active 30-Second Alarm Modal -->
+    <div id="alarmModal" class="modal-overlay">
+      <div class="modal-content alarm-popup">
+        <div class="pulsing-vibrate-icon">📳</div>
+        <h2 style="font-size:22px; font-weight:800; color:#01579b; margin-top:12px;">Drink Water!</h2>
+        <p style="color:#64748b; font-size:14px; margin: 8px 0 16px;">Vibrating for 30 seconds to remind you.</p>
+        
+        <div class="alarm-timer-container">
+          <div id="alarmProgressBar" class="alarm-progress-bar"></div>
+        </div>
+        <div style="font-size:14px; font-weight:700; color:#0288d1; margin-top:8px;">
+          Time remaining: <span id="alarmSeconds">30s</span>
+        </div>
+
+        <button id="stopAlarmBtn" class="stop-alarm-btn">
+          <span>✓</span> Stop Vibration & Drank Water
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Settings updated!</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
