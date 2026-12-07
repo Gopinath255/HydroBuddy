@@ -26,19 +26,39 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadData() async {
+  if (mounted) {
     setState(() => _isLoading = true);
+  }
+
+  try {
     final settings = await StorageService.loadSettings();
     final intake = await StorageService.getTodayIntake();
 
-    // Ensure reminders are scheduled according to settings
-    await _notificationService.scheduleReminders(settings);
+    if (!mounted) return;
 
+    // Show the home screen immediately
     setState(() {
       _settings = settings;
       _currentIntakeMl = intake;
       _isLoading = false;
     });
+
+    // Schedule notifications separately
+    try {
+      await _notificationService.scheduleReminders(settings);
+      debugPrint('[AquaVibe] Reminders scheduled successfully.');
+    } catch (e, stackTrace) {
+      debugPrint('[AquaVibe] Notification scheduling failed: $e');
+      debugPrint('$stackTrace');
+    }
+  } catch (e, stackTrace) {
+    debugPrint('[AquaVibe] Data loading failed: $e');
+
+    if (mounted) {
+      setState(() => _isLoading = false);
+    }
   }
+}
 
   Future<void> _toggleReminders(bool value) async {
     final updated = _settings.copyWith(isEnabled: value);
